@@ -1,0 +1,1176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CineBook – Movie Ticket Booking</title>
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+    <style>
+        /* ----- RESET & BASE ----- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #0b0e14;
+            color: #f0f2f5;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem 1rem;
+        }
+
+        /* ----- APP CONTAINER ----- */
+        .app {
+            max-width: 1100px;
+            width: 100%;
+            background: #14181f;
+            border-radius: 2rem;
+            padding: 2rem 2rem 2.5rem;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8);
+            border: 1px solid #2a313c;
+            transition: all 0.2s;
+        }
+
+        /* ----- HEADER ----- */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #2a313c;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        .logo i {
+            font-size: 2.2rem;
+            color: #e50914;
+        }
+
+        .logo h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            background: linear-gradient(135deg, #fff 60%, #e50914);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .logo span {
+            font-size: 0.9rem;
+            font-weight: 300;
+            color: #8e99a8;
+            margin-left: 0.3rem;
+            -webkit-text-fill-color: #8e99a8;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 1.2rem;
+        }
+
+        .header-actions .date-badge {
+            background: #1e2630;
+            padding: 0.4rem 1rem;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            color: #b0bac8;
+            border: 1px solid #2f3845;
+        }
+
+        .header-actions .date-badge i {
+            margin-right: 0.4rem;
+            color: #e50914;
+        }
+
+        /* ----- STEP INDICATOR ----- */
+        .steps {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin-bottom: 2.5rem;
+            flex-wrap: wrap;
+        }
+
+        .step {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            font-size: 0.9rem;
+            color: #6a7585;
+            font-weight: 500;
+            transition: 0.2s;
+        }
+
+        .step .num {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: #1e2630;
+            border: 2px solid #2f3845;
+            font-weight: 700;
+            font-size: 0.85rem;
+            color: #8e99a8;
+            transition: 0.2s;
+        }
+
+        .step.active .num {
+            background: #e50914;
+            border-color: #e50914;
+            color: #fff;
+            box-shadow: 0 0 20px rgba(229, 9, 20, 0.3);
+        }
+
+        .step.active {
+            color: #fff;
+        }
+
+        .step.done .num {
+            background: #1db954;
+            border-color: #1db954;
+            color: #fff;
+        }
+
+        .step.done {
+            color: #1db954;
+        }
+
+        .step .connector {
+            display: none;
+        }
+
+        /* ----- PANELS ----- */
+        .panel {
+            display: none;
+            animation: fadeUp 0.35s ease;
+        }
+
+        .panel.active {
+            display: block;
+        }
+
+        @keyframes fadeUp {
+            0% {
+                opacity: 0;
+                transform: translateY(18px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .panel-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        .panel-title i {
+            color: #e50914;
+        }
+
+        /* ----- MOVIE GRID ----- */
+        .movie-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .movie-card {
+            background: #1a212a;
+            border-radius: 1rem;
+            overflow: hidden;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: 0.25s;
+            position: relative;
+        }
+
+        .movie-card:hover {
+            transform: translateY(-4px);
+            border-color: #3a4555;
+        }
+
+        .movie-card.selected {
+            border-color: #e50914;
+            box-shadow: 0 0 30px rgba(229, 9, 20, 0.2);
+        }
+
+        .movie-card .poster {
+            width: 100%;
+            aspect-ratio: 2/3;
+            background: linear-gradient(145deg, #1e2630, #11171f);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            color: #4a5568;
+            position: relative;
+        }
+
+        .movie-card .poster img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .movie-card .poster .rating {
+            position: absolute;
+            bottom: 10px;
+            right: 10px;
+            background: rgba(0, 0, 0, 0.75);
+            padding: 0.2rem 0.7rem;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #f5c518;
+            backdrop-filter: blur(4px);
+        }
+
+        .movie-card .info {
+            padding: 0.8rem 1rem 1rem;
+        }
+
+        .movie-card .info h3 {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 0.2rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .movie-card .info .meta {
+            font-size: 0.8rem;
+            color: #8e99a8;
+            display: flex;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+        }
+
+        .movie-card .info .meta span {
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+        .movie-card .info .meta i {
+            font-size: 0.7rem;
+        }
+
+        /* ----- SHOWTIME / THEATRE ----- */
+        .showtime-group {
+            margin-top: 1.5rem;
+        }
+
+        .showtime-group h4 {
+            font-size: 1rem;
+            font-weight: 500;
+            color: #b0bac8;
+            margin-bottom: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .showtime-group h4 i {
+            color: #e50914;
+        }
+
+        .showtime-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+        }
+
+        .showtime-btn {
+            background: #1e2630;
+            border: 2px solid #2f3845;
+            padding: 0.5rem 1.4rem;
+            border-radius: 50px;
+            color: #d0d8e0;
+            font-weight: 500;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .showtime-btn:hover {
+            background: #2a3542;
+            border-color: #4a5a6a;
+        }
+
+        .showtime-btn.selected {
+            background: #e50914;
+            border-color: #e50914;
+            color: #fff;
+            box-shadow: 0 0 20px rgba(229, 9, 20, 0.25);
+        }
+
+        .showtime-btn .sub {
+            font-weight: 300;
+            font-size: 0.7rem;
+            color: #8e99a8;
+            display: block;
+            text-align: center;
+        }
+
+        .showtime-btn.selected .sub {
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        /* ----- SEAT MAP ----- */
+        .seat-map-wrapper {
+            background: #0f141b;
+            border-radius: 1.5rem;
+            padding: 2rem 1.5rem 1.8rem;
+            border: 1px solid #252e3a;
+            margin: 1.5rem 0;
+        }
+
+        .screen {
+            background: linear-gradient(180deg, #2a3545, #0f141b);
+            height: 10px;
+            width: 60%;
+            margin: 0 auto 2rem;
+            border-radius: 50px;
+            box-shadow: 0 0 40px rgba(229, 9, 20, 0.15);
+            letter-spacing: 6px;
+            font-size: 0.6rem;
+            color: #4a5a6a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+        .seat-grid {
+            display: grid;
+            grid-template-columns: repeat(10, 1fr);
+            gap: 0.5rem;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .seat {
+            aspect-ratio: 1/1;
+            background: #1e2630;
+            border-radius: 8px 8px 4px 4px;
+            cursor: pointer;
+            transition: 0.15s;
+            border: 1px solid #2f3845;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.5rem;
+            color: #4a5a6a;
+            font-weight: 600;
+        }
+
+        .seat:hover:not(.taken):not(.disabled) {
+            background: #2f3d50;
+            transform: scale(1.05);
+            border-color: #5a6a7a;
+        }
+
+        .seat.selected {
+            background: #e50914;
+            border-color: #e50914;
+            color: #fff;
+            box-shadow: 0 0 20px rgba(229, 9, 20, 0.3);
+        }
+
+        .seat.taken {
+            background: #1a1f27;
+            border-color: #1a1f27;
+            cursor: not-allowed;
+            color: #2a3540;
+            opacity: 0.5;
+        }
+
+        .seat.disabled {
+            cursor: not-allowed;
+            opacity: 0.3;
+        }
+
+        .seat-label {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin-top: 1.5rem;
+            font-size: 0.75rem;
+            color: #6a7585;
+            flex-wrap: wrap;
+        }
+
+        .seat-label span {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .seat-label .dot {
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            border-radius: 4px;
+            border: 1px solid #2f3845;
+        }
+        .seat-label .dot.available {
+            background: #1e2630;
+            border-color: #2f3845;
+        }
+        .seat-label .dot.selected-dot {
+            background: #e50914;
+            border-color: #e50914;
+        }
+        .seat-label .dot.taken-dot {
+            background: #1a1f27;
+            border-color: #1a1f27;
+            opacity: 0.5;
+        }
+
+        /* ----- SUMMARY ----- */
+        .summary-box {
+            background: #0f141b;
+            border-radius: 1.2rem;
+            padding: 1.5rem 2rem;
+            border: 1px solid #252e3a;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1.2rem;
+            margin-top: 1.5rem;
+        }
+
+        .summary-box .left {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .summary-box .left .item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .summary-box .left .item i {
+            color: #e50914;
+            width: 20px;
+        }
+
+        .summary-box .left .item .label {
+            font-size: 0.75rem;
+            color: #6a7585;
+            display: block;
+        }
+
+        .summary-box .left .item .value {
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .summary-box .right {
+            display: flex;
+            align-items: center;
+            gap: 1.2rem;
+        }
+
+        .summary-box .right .total {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .summary-box .right .total small {
+            font-weight: 400;
+            color: #8e99a8;
+            font-size: 0.8rem;
+        }
+
+        .btn {
+            padding: 0.65rem 2rem;
+            border: none;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: #e50914;
+            color: #fff;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: #f6121e;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(229, 9, 20, 0.35);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-secondary {
+            background: #1e2630;
+            color: #d0d8e0;
+            border: 1px solid #2f3845;
+        }
+
+        .btn-secondary:hover {
+            background: #2a3542;
+        }
+
+        .btn-success {
+            background: #1db954;
+            color: #fff;
+        }
+
+        .btn-success:hover {
+            background: #1ed760;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(29, 185, 84, 0.3);
+        }
+
+        /* ----- CONFIRMATION ----- */
+        .confirmation-box {
+            text-align: center;
+            padding: 2rem 1rem;
+        }
+
+        .confirmation-box .big-icon {
+            font-size: 5rem;
+            color: #1db954;
+            margin-bottom: 1rem;
+        }
+
+        .confirmation-box h2 {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .confirmation-box p {
+            color: #8e99a8;
+            max-width: 400px;
+            margin: 0 auto 1.5rem;
+        }
+
+        .ticket-details {
+            background: #0f141b;
+            border-radius: 1.2rem;
+            padding: 1.5rem 2rem;
+            border: 1px solid #252e3a;
+            display: inline-block;
+            text-align: left;
+            margin: 0 auto 1.5rem;
+            min-width: 280px;
+        }
+
+        .ticket-details .row {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid #1a212a;
+            gap: 2rem;
+        }
+
+        .ticket-details .row:last-child {
+            border-bottom: none;
+        }
+
+        .ticket-details .row .label {
+            color: #6a7585;
+        }
+        .ticket-details .row .val {
+            font-weight: 600;
+        }
+
+        /* ----- RESPONSIVE ----- */
+        @media (max-width: 768px) {
+            .app {
+                padding: 1.2rem;
+            }
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.8rem;
+            }
+            .steps {
+                gap: 1rem;
+                font-size: 0.8rem;
+            }
+            .step .num {
+                width: 26px;
+                height: 26px;
+                font-size: 0.75rem;
+            }
+            .movie-grid {
+                grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+                gap: 1rem;
+            }
+            .seat-grid {
+                gap: 0.3rem;
+            }
+            .seat {
+                font-size: 0.4rem;
+                border-radius: 4px 4px 2px 2px;
+            }
+            .summary-box {
+                flex-direction: column;
+                align-items: stretch;
+                padding: 1.2rem;
+            }
+            .summary-box .left {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.6rem;
+            }
+            .summary-box .right {
+                flex-wrap: wrap;
+                justify-content: space-between;
+            }
+            .confirmation-box h2 {
+                font-size: 1.5rem;
+            }
+            .ticket-details {
+                min-width: auto;
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .movie-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 0.8rem;
+            }
+            .seat-grid {
+                grid-template-columns: repeat(8, 1fr);
+                gap: 0.25rem;
+            }
+            .showtime-list {
+                gap: 0.5rem;
+            }
+            .showtime-btn {
+                padding: 0.4rem 1rem;
+                font-size: 0.8rem;
+            }
+        }
+
+        /* small helper */
+        .text-muted {
+            color: #6a7585;
+        }
+        .mt-1 {
+            margin-top: 0.5rem;
+        }
+        .mb-1 {
+            margin-bottom: 0.5rem;
+        }
+        .flex-center {
+            display: flex;
+            justify-content: center;
+        }
+        .gap-1 {
+            gap: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app" id="app">
+        <!-- HEADER -->
+        <header class="header">
+            <div class="logo">
+                <i class="fas fa-film"></i>
+                <h1>CineBook <span>🎬</span></h1>
+            </div>
+            <div class="header-actions">
+                <span class="date-badge"><i class="far fa-calendar-alt"></i> Today, Jun 19</span>
+            </div>
+        </header>
+
+        <!-- STEPS -->
+        <div class="steps" id="steps">
+            <div class="step active" data-step="1">
+                <span class="num">1</span> Movie
+            </div>
+            <div class="step" data-step="2">
+                <span class="num">2</span> Showtime
+            </div>
+            <div class="step" data-step="3">
+                <span class="num">3</span> Seats
+            </div>
+            <div class="step" data-step="4">
+                <span class="num">4</span> Confirm
+            </div>
+        </div>
+
+        <!-- ===== PANEL 1: MOVIES ===== -->
+        <div class="panel active" id="panel-1">
+            <div class="panel-title"><i class="fas fa-ticket-alt"></i> Select a Movie</div>
+            <div class="movie-grid" id="movieGrid"></div>
+            <div class="flex-center mt-1">
+                <button class="btn btn-primary" id="toStep2" disabled>Next <i class="fas fa-arrow-right"></i></button>
+            </div>
+        </div>
+
+        <!-- ===== PANEL 2: SHOWTIME ===== -->
+        <div class="panel" id="panel-2">
+            <div class="panel-title"><i class="fas fa-clock"></i> Select Showtime</div>
+            <div id="selectedMovieDisplay" class="text-muted mb-1" style="font-size:0.95rem;"></div>
+            <div class="showtime-group">
+                <h4><i class="fas fa-theater-masks"></i> Available Shows</h4>
+                <div class="showtime-list" id="showtimeList"></div>
+            </div>
+            <div class="flex-center mt-1" style="gap:1rem;flex-wrap:wrap;">
+                <button class="btn btn-secondary" id="backTo1"><i class="fas fa-arrow-left"></i> Back</button>
+                <button class="btn btn-primary" id="toStep3" disabled>Next <i class="fas fa-arrow-right"></i></button>
+            </div>
+        </div>
+
+        <!-- ===== PANEL 3: SEATS ===== -->
+        <div class="panel" id="panel-3">
+            <div class="panel-title"><i class="fas fa-chair"></i> Select Your Seats</div>
+            <div id="selectedShowtimeDisplay" class="text-muted mb-1" style="font-size:0.95rem;"></div>
+            <div class="seat-map-wrapper">
+                <div class="screen">SCREEN</div>
+                <div class="seat-grid" id="seatGrid"></div>
+                <div class="seat-label">
+                    <span><span class="dot available"></span> Available</span>
+                    <span><span class="dot selected-dot"></span> Selected</span>
+                    <span><span class="dot taken-dot"></span> Taken</span>
+                </div>
+            </div>
+            <div class="summary-box">
+                <div class="left">
+                    <div class="item">
+                        <i class="fas fa-film"></i>
+                        <div><span class="label">Movie</span><span class="value" id="summaryMovie">—</span></div>
+                    </div>
+                    <div class="item">
+                        <i class="fas fa-clock"></i>
+                        <div><span class="label">Showtime</span><span class="value" id="summaryTime">—</span></div>
+                    </div>
+                    <div class="item">
+                        <i class="fas fa-chair"></i>
+                        <div><span class="label">Seats</span><span class="value" id="summarySeats">0</span></div>
+                    </div>
+                </div>
+                <div class="right">
+                    <span class="total"><small>Total </small>$<span id="summaryTotal">0.00</span></span>
+                    <button class="btn btn-primary" id="toStep4" disabled>Confirm <i class="fas fa-check"></i></button>
+                </div>
+            </div>
+            <div class="flex-center mt-1" style="gap:1rem;flex-wrap:wrap;">
+                <button class="btn btn-secondary" id="backTo2"><i class="fas fa-arrow-left"></i> Back</button>
+            </div>
+        </div>
+
+        <!-- ===== PANEL 4: CONFIRMATION ===== -->
+        <div class="panel" id="panel-4">
+            <div class="confirmation-box">
+                <div class="big-icon"><i class="fas fa-check-circle"></i></div>
+                <h2>Booking Confirmed!</h2>
+                <p>Your tickets have been booked successfully. You will receive a confirmation email shortly.</p>
+                <div class="ticket-details" id="ticketDetails">
+                    <div class="row"><span class="label">Movie</span><span class="val" id="ticketMovie">—</span></div>
+                    <div class="row"><span class="label">Showtime</span><span class="val" id="ticketTime">—</span></div>
+                    <div class="row"><span class="label">Seats</span><span class="val" id="ticketSeats">—</span></div>
+                    <div class="row"><span class="label">Total</span><span class="val" id="ticketTotal">$0.00</span></div>
+                    <div class="row"><span class="label">Booking ID</span><span class="val" id="ticketId">—</span></div>
+                </div>
+                <button class="btn btn-success" id="resetApp"><i class="fas fa-redo"></i> Book Another Ticket</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        //  DATA
+        // ============================================================
+        const MOVIES = [{
+            id: 1,
+            title: 'Dune: Part Three',
+            genre: 'Sci-Fi',
+            rating: 'PG-13',
+            duration: '2h 48m',
+            posterEmoji: '🏜️',
+            showtimes: ['10:30 AM', '1:45 PM', '5:00 PM', '8:15 PM']
+        }, {
+            id: 2,
+            title: 'The Last Voyage',
+            genre: 'Adventure',
+            rating: 'PG',
+            duration: '1h 55m',
+            posterEmoji: '⛵',
+            showtimes: ['11:00 AM', '2:30 PM', '6:00 PM', '9:30 PM']
+        }, {
+            id: 3,
+            title: 'Neon Dreams',
+            genre: 'Drama',
+            rating: 'R',
+            duration: '2h 10m',
+            posterEmoji: '🌃',
+            showtimes: ['12:00 PM', '3:15 PM', '7:00 PM', '10:15 PM']
+        }, {
+            id: 4,
+            title: 'Galaxy Defenders',
+            genre: 'Action',
+            rating: 'PG-13',
+            duration: '2h 20m',
+            posterEmoji: '🚀',
+            showtimes: ['9:30 AM', '12:45 PM', '4:15 PM', '7:45 PM']
+        }, {
+            id: 5,
+            title: 'Whisper of the Woods',
+            genre: 'Animation',
+            rating: 'G',
+            duration: '1h 40m',
+            posterEmoji: '🌲',
+            showtimes: ['10:00 AM', '1:00 PM', '3:30 PM', '6:30 PM']
+        }, {
+            id: 6,
+            title: 'Midnight Heist',
+            genre: 'Thriller',
+            rating: 'R',
+            duration: '1h 50m',
+            posterEmoji: '🌙',
+            showtimes: ['11:30 AM', '2:00 PM', '5:30 PM', '8:45 PM']
+        }];
+
+        const ROWS = 6;
+        const COLS = 10;
+        const TICKET_PRICE = 12.50;
+
+        // ============================================================
+        //  STATE
+        // ============================================================
+        const state = {
+            step: 1,
+            selectedMovie: null, // movie object
+            selectedShowtime: null, // string
+            selectedSeats: [], // array of seat indices (0..ROWS*COLS-1)
+            // pre-generated taken seats (simulate some booked)
+            takenSeats: new Set(),
+            bookingId: null,
+        };
+
+        // generate random taken seats (10–20%)
+        function initTakenSeats() {
+            const total = ROWS * COLS;
+            const count = Math.floor(total * (0.10 + Math.random() * 0.15));
+            const taken = new Set();
+            while (taken.size < count) {
+                const idx = Math.floor(Math.random() * total);
+                taken.add(idx);
+            }
+            return taken;
+        }
+        state.takenSeats = initTakenSeats();
+
+        // ============================================================
+        //  DOM REFS
+        // ============================================================
+        const $ = id => document.getElementById(id);
+        const movieGrid = $('movieGrid');
+        const showtimeList = $('showtimeList');
+        const seatGrid = $('seatGrid');
+        const summaryMovie = $('summaryMovie');
+        const summaryTime = $('summaryTime');
+        const summarySeats = $('summarySeats');
+        const summaryTotal = $('summaryTotal');
+        const selectedMovieDisplay = $('selectedMovieDisplay');
+        const selectedShowtimeDisplay = $('selectedShowtimeDisplay');
+
+        const toStep2Btn = $('toStep2');
+        const toStep3Btn = $('toStep3');
+        const toStep4Btn = $('toStep4');
+        const backTo1 = $('backTo1');
+        const backTo2 = $('backTo2');
+        const resetBtn = $('resetApp');
+
+        const ticketMovie = $('ticketMovie');
+        const ticketTime = $('ticketTime');
+        const ticketSeats = $('ticketSeats');
+        const ticketTotal = $('ticketTotal');
+        const ticketId = $('ticketId');
+
+        // ============================================================
+        //  HELPERS
+        // ============================================================
+        function seatLabel(index) {
+            const row = String.fromCharCode(65 + Math.floor(index / COLS)); // A, B, C...
+            const col = (index % COLS) + 1;
+            return row + col;
+        }
+
+        function formatSeats(indices) {
+            return indices.map(i => seatLabel(i)).join(', ');
+        }
+
+        function updateSummary() {
+            const movie = state.selectedMovie;
+            const time = state.selectedShowtime;
+            const seats = state.selectedSeats;
+            summaryMovie.textContent = movie ? movie.title : '—';
+            summaryTime.textContent = time || '—';
+            summarySeats.textContent = seats.length;
+            const total = seats.length * TICKET_PRICE;
+            summaryTotal.textContent = total.toFixed(2);
+            toStep4Btn.disabled = seats.length === 0;
+        }
+
+        // ============================================================
+        //  RENDER: MOVIES
+        // ============================================================
+        function renderMovies() {
+            movieGrid.innerHTML = '';
+            MOVIES.forEach(m => {
+                const card = document.createElement('div');
+                card.className = 'movie-card' + (state.selectedMovie?.id === m.id ? ' selected' : '');
+                card.innerHTML = `
+              <div class="poster">
+                <span style="font-size:3.5rem;">${m.posterEmoji}</span>
+                <span class="rating"><i class="fas fa-star" style="color:#f5c518;"></i> ${(4 + Math.random() * 0.8).toFixed(1)}</span>
+              </div>
+              <div class="info">
+                <h3>${m.title}</h3>
+                <div class="meta">
+                  <span><i class="fas fa-tag"></i> ${m.genre}</span>
+                  <span><i class="far fa-clock"></i> ${m.duration}</span>
+                  <span><i class="fas fa-film"></i> ${m.rating}</span>
+                </div>
+              </div>
+            `;
+                card.addEventListener('click', () => selectMovie(m));
+                movieGrid.appendChild(card);
+            });
+        }
+
+        function selectMovie(movie) {
+            state.selectedMovie = movie;
+            state.selectedShowtime = null;
+            state.selectedSeats = [];
+            renderMovies();
+            renderShowtimes();
+            updateSummary();
+            toStep2Btn.disabled = false;
+            // auto-advance? we let user click Next.
+        }
+
+        // ============================================================
+        //  RENDER: SHOWTIMES
+        // ============================================================
+        function renderShowtimes() {
+            showtimeList.innerHTML = '';
+            if (!state.selectedMovie) {
+                showtimeList.innerHTML = '<span class="text-muted">Please select a movie first.</span>';
+                return;
+            }
+            const times = state.selectedMovie.showtimes;
+            times.forEach(t => {
+                const btn = document.createElement('button');
+                btn.className = 'showtime-btn' + (state.selectedShowtime === t ? ' selected' : '');
+                btn.innerHTML = `${t} <span class="sub">${Math.floor(40 + Math.random() * 60)} seats left</span>`;
+                btn.addEventListener('click', () => {
+                    state.selectedShowtime = t;
+                    state.selectedSeats = [];
+                    renderShowtimes();
+                    updateSummary();
+                    toStep3Btn.disabled = false;
+                    // update display
+                    selectedMovieDisplay.textContent = `🎬 ${state.selectedMovie.title}`;
+                });
+                showtimeList.appendChild(btn);
+            });
+        }
+
+        // ============================================================
+        //  RENDER: SEATS
+        // ============================================================
+        function renderSeats() {
+            seatGrid.innerHTML = '';
+            const total = ROWS * COLS;
+            for (let i = 0; i < total; i++) {
+                const seat = document.createElement('div');
+                seat.className = 'seat';
+                const isTaken = state.takenSeats.has(i);
+                const isSelected = state.selectedSeats.includes(i);
+                if (isTaken) seat.classList.add('taken');
+                if (isSelected) seat.classList.add('selected');
+                seat.textContent = seatLabel(i);
+
+                seat.addEventListener('click', () => {
+                    if (isTaken) return;
+                    toggleSeat(i);
+                });
+
+                seatGrid.appendChild(seat);
+            }
+            // update display
+            if (state.selectedMovie && state.selectedShowtime) {
+                selectedShowtimeDisplay.textContent =
+                    `🎬 ${state.selectedMovie.title}  •  🕐 ${state.selectedShowtime}`;
+            }
+            updateSummary();
+        }
+
+        function toggleSeat(index) {
+            if (state.takenSeats.has(index)) return;
+            const idx = state.selectedSeats.indexOf(index);
+            if (idx > -1) {
+                state.selectedSeats.splice(idx, 1);
+            } else {
+                state.selectedSeats.push(index);
+            }
+            renderSeats();
+        }
+
+        // ============================================================
+        //  PANEL NAVIGATION
+        // ============================================================
+        function showPanel(step) {
+            state.step = step;
+            document.querySelectorAll('.panel').forEach((p, i) => {
+                p.classList.toggle('active', i + 1 === step);
+            });
+            document.querySelectorAll('.step').forEach((s, i) => {
+                const num = i + 1;
+                s.classList.remove('active', 'done');
+                if (num === step) s.classList.add('active');
+                else if (num < step) s.classList.add('done');
+            });
+            // scroll to top of app
+            document.querySelector('.app').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        // ============================================================
+        //  CONFIRM BOOKING
+        // ============================================================
+        function confirmBooking() {
+            if (state.selectedSeats.length === 0) return;
+            // generate booking ID
+            const id = 'CB-' + String(Math.floor(100000 + Math.random() * 900000));
+            state.bookingId = id;
+
+            // mark seats as taken
+            state.selectedSeats.forEach(i => state.takenSeats.add(i));
+
+            // fill ticket
+            ticketMovie.textContent = state.selectedMovie.title;
+            ticketTime.textContent = state.selectedShowtime;
+            ticketSeats.textContent = formatSeats(state.selectedSeats);
+            const total = state.selectedSeats.length * TICKET_PRICE;
+            ticketTotal.textContent = `$${total.toFixed(2)}`;
+            ticketId.textContent = id;
+
+            showPanel(4);
+        }
+
+        // ============================================================
+        //  RESET
+        // ============================================================
+        function resetAll() {
+            state.selectedMovie = null;
+            state.selectedShowtime = null;
+            state.selectedSeats = [];
+            state.bookingId = null;
+            state.takenSeats = initTakenSeats();
+            renderMovies();
+            renderShowtimes();
+            renderSeats();
+            updateSummary();
+            toStep2Btn.disabled = true;
+            toStep3Btn.disabled = true;
+            toStep4Btn.disabled = true;
+            selectedMovieDisplay.textContent = '';
+            selectedShowtimeDisplay.textContent = '';
+            showPanel(1);
+        }
+
+        // ============================================================
+        //  EVENT BINDING
+        // ============================================================
+        toStep2Btn.addEventListener('click', () => {
+            if (state.selectedMovie) showPanel(2);
+        });
+
+        toStep3Btn.addEventListener('click', () => {
+            if (state.selectedMovie && state.selectedShowtime) {
+                renderSeats();
+                showPanel(3);
+            }
+        });
+
+        toStep4Btn.addEventListener('click', confirmBooking);
+
+        backTo1.addEventListener('click', () => {
+            showPanel(1);
+        });
+
+        backTo2.addEventListener('click', () => {
+            showPanel(2);
+        });
+
+        resetBtn.addEventListener('click', resetAll);
+
+        // also allow clicking on step indicators (simple)
+        document.querySelectorAll('.step').forEach((el) => {
+            el.addEventListener('click', () => {
+                const step = parseInt(el.dataset.step);
+                // only allow going back or to current
+                if (step <= state.step) {
+                    showPanel(step);
+                }
+            });
+        });
+
+        // ============================================================
+        //  INIT
+        // ============================================================
+        renderMovies();
+        renderShowtimes();
+        renderSeats();
+        updateSummary();
+        toStep2Btn.disabled = true;
+        toStep3Btn.disabled = true;
+        toStep4Btn.disabled = true;
+
+        console.log('🎬 CineBook ready!');
+    </script>
+
+</body>
+</html>
